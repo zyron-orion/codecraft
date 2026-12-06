@@ -32,7 +32,7 @@ gh repo create codecraft --public --source . --remote origin --push
 ```powershell
 git remote add origin https://github.com/<USERNAME>/codecraft.git
 git push -u origin main
-git push origin v1.0.0
+git push origin --tags
 ```
 
 > اگر هویت کامیت را می‌خواهید به نام خودتان باشد:
@@ -55,8 +55,8 @@ git push origin v1.0.0
 4. ساخت GitHub Release با یادداشت‌های خودکار و پیوست فایل‌ها
 
 ```powershell
-git tag v1.0.0            # اگر تگ را از دست داده‌اید
-git push origin v1.0.0
+git tag v1.1.0            # اگر تگ را از دست داده‌اید
+git push origin v1.1.0
 ```
 
 اگر می‌خواهید بدون تگ هم یک نسخه بسازید: تب **Actions** → workflow «Release» →
@@ -73,9 +73,9 @@ powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
 
 سپس در صفحه Releases → **Draft a new release** → تگ `v1.0.0` → آپلود:
 
-- `release\CODECRAFT-Setup-1.0.0.exe`
-- `release\CODECRAFT-Portable-1.0.0.exe`
-- `release\CODECRAFT-Setup-1.0.0.exe.blockmap` (اختیاری)
+- `release\CODECRAFT-Setup-1.1.0.exe`
+- `release\CODECRAFT-Portable-1.1.0.exe`
+- `release\CODECRAFT-Setup-1.1.0.exe.blockmap` (اختیاری)
 - `SHA256SUMS.txt` (با `Get-FileHash` بسازید)
 
 ---
@@ -83,7 +83,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build-release.ps1
 ## ۳. نسخه‌های بعدی
 
 ```powershell
-npm version patch          # 1.0.0 → 1.0.1 (package.json + تگ محلی)
+npm version patch          # 1.1.0 → 1.1.1 (package.json + تگ محلی)
 git push --follow-tags
 ```
 
@@ -110,7 +110,7 @@ git push --follow-tags
 
 - **About**: description کوتاه + topics: `qr-code`, `barcode`, `electron`, `react`, `typescript`,
   `windows`, `desktop-app`, `offline`, `persian`
-- **Releases**: تگ `v1.0.0` را به‌عنوان latest نگه دارید
+- **Releases**: تگ `v1.1.0` را به‌عنوان latest نگه دارید
 - **Issues**: قالب گزارش باگ در `CONTRIBUTING.md` توضیح داده شده است
 - **Actions**: دسترسی پیش‌فرض `GITHUB_TOKEN` کافی است (ورک‌فلو `contents: write` را خودش اعلام می‌کند)
 - **Social preview**: از `docs/screenshots/studio-dark.png` استفاده کنید

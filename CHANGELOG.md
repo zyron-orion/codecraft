@@ -4,6 +4,26 @@ All notable changes to CODECRAFT are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] — 2026-12-06
+
+### Changed
+
+- **New interface.** The sidebar dashboard was replaced with an editorial masthead, a tabbed
+  inspector (content / design / output) and a single workbench card that holds the preview, a live
+  spec panel and the template filmstrip.
+- New type system: Vazirmatn for Persian UI, Cormorant Garamond for display numerals and wordmark,
+  JetBrains Mono for micro labels and technical values.
+- Refined palette: deeper charcoal, warmer champagne hairlines, paper grain, softer shadows and a
+  plinth under the preview plate; the cream theme was rebuilt as warm ivory.
+- Subtle motion on navigation, tabs and the preview plate; the inspector now scrolls internally so
+  the gold “generate” action always stays visible.
+- Screenshots, README and release assets refreshed for the new look.
+
+### Added
+
+- Output tab inside the inspector: format tiles (PNG / SVG / JPEG / PDF), size, name and the three
+  export actions in one place.
+
 ## [1.0.0] — 2026-12-06
 
 First public release.

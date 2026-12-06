@@ -137,9 +137,7 @@ export function ScannerPage({ onOpenStudio }: { onOpenStudio: (seed: StudioSeed)
     <div className="scan-grid">
       <Card className="panel">
         <div className="row-between" style={{ marginBottom: 12 }}>
-          <div className="card-title">
-            <ScanLine size={15} /> {t('pageScannerTitle')}
-          </div>
+          <span className="micro">camera / file</span>
           <Badge tone={cameraOn ? 'ok' : 'muted'}>{cameraOn ? t('scanning') : t('simulateOffline')}</Badge>
         </div>
 

@@ -2,7 +2,7 @@
 
 # CODECRAFT — استودیوی QR و بارکد
 
-![نسخه](https://img.shields.io/badge/version-1.0.0-d6a84f)
+![نسخه](https://img.shields.io/badge/version-1.1.0-d6a84f)
 ![پلتفرم](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0b0b0c)
 ![مجوز](https://img.shields.io/badge/license-MIT-d6a84f)
 ![آفلاین](https://img.shields.io/badge/offline-100%25-6cbf8b)

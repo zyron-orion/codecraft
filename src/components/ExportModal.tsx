@@ -11,11 +11,13 @@ export function ExportModal({
   onClose,
   target,
   defaultName,
+  initialFormat,
 }: {
   open: boolean;
   onClose: () => void;
   target: ExportTarget | null;
   defaultName: string;
+  initialFormat?: ExportFormat;
 }) {
   const { settings, toast } = useApp();
   const [format, setFormat] = useState<ExportFormat>(settings.defaultFormat);
@@ -28,11 +30,11 @@ export function ExportModal({
 
   useEffect(() => {
     if (!open) return;
-    setFormat(settings.defaultFormat);
+    setFormat(initialFormat ?? settings.defaultFormat);
     setSize(settings.defaultSize);
     setName(defaultName);
     setTransparent(false);
-  }, [open, defaultName, settings.defaultFormat, settings.defaultSize]);
+  }, [open, defaultName, settings.defaultFormat, settings.defaultSize, initialFormat]);
 
   const ext = format === 'jpeg' ? 'jpg' : format;
   const fileName = useMemo(() => {

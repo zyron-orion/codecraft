@@ -1,27 +1,22 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Barcode,
-  Camera,
-  Crown,
   History,
-  Home,
-  Info,
   Languages,
-  Layers,
   Library,
   Minus,
   Moon,
-  Printer,
-  QrCode,
-  ScanLine,
   Search,
   Settings,
   Square,
   Sun,
   X,
+  Home,
+  Layers,
+  ScanLine,
+  Info,
 } from 'lucide-react';
 import { AppProvider, useApp } from './store';
-import { t, fmtNum } from './i18n';
+import { t } from './i18n';
 import * as db from './lib/db';
 import { cc, isElectron } from './lib/platform';
 import { Studio, type StudioSeed } from './pages/Studio';
@@ -36,34 +31,25 @@ import type { Lang } from './types';
 export type Route = 'studio' | 'scanner' | 'library' | 'batch' | 'settings' | 'about';
 
 const NAV: { id: Route; icon: React.ReactNode; key: string }[] = [
-  { id: 'studio', icon: <Home size={18} />, key: 'navHome' },
-  { id: 'scanner', icon: <ScanLine size={18} />, key: 'navScanner' },
-  { id: 'library', icon: <Library size={18} />, key: 'navLibrary' },
-  { id: 'batch', icon: <Layers size={18} />, key: 'navBatch' },
-  { id: 'settings', icon: <Settings size={18} />, key: 'navSettings' },
-  { id: 'about', icon: <Info size={18} />, key: 'navAbout' },
+  { id: 'studio', icon: <Home size={14} />, key: 'navHome' },
+  { id: 'scanner', icon: <ScanLine size={14} />, key: 'navScanner' },
+  { id: 'library', icon: <Library size={14} />, key: 'navLibrary' },
+  { id: 'batch', icon: <Layers size={14} />, key: 'navBatch' },
+  { id: 'settings', icon: <Settings size={14} />, key: 'navSettings' },
+  { id: 'about', icon: <Info size={14} />, key: 'navAbout' },
 ];
 
-function Logo({ size = 44 }: { size?: number }) {
+function Emblem({ size = 26 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden>
-      <rect x="1" y="1" width="46" height="46" rx="13" fill="url(#g)" />
-      <rect x="1" y="1" width="46" height="46" rx="13" stroke="rgba(255,255,255,.35)" strokeWidth="1" />
-      <g fill="#191307">
-        <rect x="11" y="11" width="8" height="8" rx="2.2" />
-        <rect x="29" y="11" width="8" height="8" rx="2.2" />
-        <rect x="11" y="29" width="8" height="8" rx="2.2" />
-        <rect x="23" y="23" width="5" height="5" rx="1.4" />
-        <rect x="30" y="29" width="7" height="7" rx="2" />
-        <rect x="23" y="34" width="5" height="3" rx="1.2" />
+      <g fill="currentColor">
+        <rect x="4" y="4" width="13" height="13" rx="4" />
+        <rect x="31" y="4" width="13" height="13" rx="4" />
+        <rect x="4" y="31" width="13" height="13" rx="4" />
+        <rect x="22" y="22" width="7" height="7" rx="2" />
+        <rect x="33" y="31" width="11" height="11" rx="3.4" />
+        <rect x="22" y="36" width="7" height="6" rx="2" />
       </g>
-      <defs>
-        <linearGradient id="g" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#F2D18A" />
-          <stop offset="0.45" stopColor="#D6A84F" />
-          <stop offset="1" stopColor="#A97C33" />
-        </linearGradient>
-      </defs>
     </svg>
   );
 }
@@ -79,70 +65,19 @@ function WindowControls() {
   return (
     <div className="win-controls">
       <button className="win-btn" onClick={() => cc?.minimize()} aria-label="minimize">
-        <Minus size={15} />
+        <Minus size={14} />
       </button>
       <button className="win-btn" onClick={() => cc?.toggleMaximize().then(setMax)} aria-label="maximize">
-        {max ? <Layers size={13} /> : <Square size={13} />}
+        {max ? <Layers size={12} /> : <Square size={12} />}
       </button>
       <button className="win-btn win-close" onClick={() => cc?.close()} aria-label="close">
-        <X size={16} />
+        <X size={15} />
       </button>
     </div>
   );
 }
 
-function Sidebar({ route, go }: { route: Route; go: (r: Route) => void }) {
-  return (
-    <aside className="sidebar">
-      <div className="brand">
-        <span className="brand-mark">
-          <Logo size={30} />
-        </span>
-        <span className="brand-text">
-          <b>CODECRAFT</b>
-          <span>{t('appSub')}</span>
-        </span>
-      </div>
-
-      <nav className="nav">
-        {NAV.map((item, i) => (
-          <React.Fragment key={item.id}>
-            {i === 4 && <div className="nav-sep" />}
-            <button
-              className={`nav-item ${route === item.id ? 'is-active' : ''}`}
-              onClick={() => go(item.id)}
-              title={t(item.key)}
-            >
-              {item.icon}
-              <span>{t(item.key)}</span>
-            </button>
-          </React.Fragment>
-        ))}
-      </nav>
-
-      <div className="side-promo">
-        <div className="crown">
-          <Crown size={18} />
-        </div>
-        <h4>{t('upgradePro')}</h4>
-        <p>{t('upgradeProText')}</p>
-        <button className="btn btn-primary btn-sm" onClick={() => go('about')}>
-          {t('freeBadge')}
-        </button>
-      </div>
-
-      <div className="side-foot">
-        <span className="row">
-          <i className="dot-live" /> {t('simulateOffline')}
-        </span>
-        <span className="tiny">v1.0.0</span>
-      </div>
-    </aside>
-  );
-}
-
 function HistoryPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { lang } = useApp();
   const [scans, setScans] = useState<ReturnType<typeof db.listScans>>([]);
   const [codes, setCodes] = useState<ReturnType<typeof db.listCodes>>([]);
 
@@ -163,7 +98,7 @@ function HistoryPanel({ open, onClose }: { open: boolean; onClose: () => void })
           </IconButton>
         </header>
         <div className="modal-body">
-          <div className="muted tiny" style={{ marginBottom: 8 }}>
+          <div className="micro" style={{ marginBottom: 8 }}>
             {t('navLibrary')}
           </div>
           <div className="mini-list">
@@ -179,13 +114,13 @@ function HistoryPanel({ open, onClose }: { open: boolean; onClose: () => void })
             {!codes.length && <div className="muted tiny">{t('noCodes')}</div>}
           </div>
           <div className="hr" />
-          <div className="muted tiny" style={{ marginBottom: 8 }}>
+          <div className="micro" style={{ marginBottom: 8 }}>
             {t('kindScan')}
           </div>
           <div className="mini-list">
             {scans.slice(0, 8).map((s) => (
               <div className="mini-row" key={s.id}>
-                <span className="badge badge-muted">{s.format}</span>
+                <span className="badge">{s.format}</span>
                 <div className="txt">
                   <span>{s.content.slice(0, 80)}</span>
                 </div>
@@ -199,24 +134,21 @@ function HistoryPanel({ open, onClose }: { open: boolean; onClose: () => void })
   );
 }
 
-const TITLES: Record<Route, [string, string]> = {
-  studio: ['pageStudioTitle', 'pageStudioSub'],
-  scanner: ['pageScannerTitle', 'pageScannerSub'],
-  library: ['pageLibraryTitle', 'pageLibrarySub'],
-  batch: ['pageBatchTitle', 'pageBatchSub'],
-  settings: ['pageSettingsTitle', 'pageSettingsSub'],
-  about: ['pageAboutTitle', 'pageAboutSub'],
+const TITLES: Record<Route, { title: string; sub: string; eyebrow: string }> = {
+  studio: { title: 'pageStudioTitle', sub: 'pageStudioSub', eyebrow: 'studio / compose' },
+  scanner: { title: 'pageScannerTitle', sub: 'pageScannerSub', eyebrow: 'scanner / capture' },
+  library: { title: 'pageLibraryTitle', sub: 'pageLibrarySub', eyebrow: 'library / archive' },
+  batch: { title: 'pageBatchTitle', sub: 'pageBatchSub', eyebrow: 'batch / produce' },
+  settings: { title: 'pageSettingsTitle', sub: 'pageSettingsSub', eyebrow: 'settings / preference' },
+  about: { title: 'pageAboutTitle', sub: 'pageAboutSub', eyebrow: 'about / colophon' },
 };
 
 function Shell() {
-  const { lang, theme, patchSettings, toasts, confirmState, resolveConfirm, appInfo } = useApp();
+  const { lang, theme, patchSettings, toasts, confirmState, resolveConfirm } = useApp();
   const [route, setRoute] = useState<Route>('studio');
   const [historyOpen, setHistoryOpen] = useState(false);
-  const [search, setSearch] = useState('');
   const [seed, setSeed] = useState<StudioSeed | null>(null);
   const [libQuery, setLibQuery] = useState<{ q: string; nonce: number }>({ q: '', nonce: 0 });
-
-  const go = useCallback((r: Route) => setRoute(r), []);
 
   const openInStudio = useCallback((s: StudioSeed) => {
     setSeed({ ...s, nonce: Date.now() });
@@ -239,7 +171,6 @@ function Shell() {
   const toggleLang = () => patchSettings({ lang: (lang === 'fa' ? 'en' : 'fa') as Lang });
   const toggleTheme = () => patchSettings({ theme: theme === 'dark' ? 'light' : 'dark' });
 
-  const [titleKey, subKey] = TITLES[route];
   const content = useMemo(() => {
     switch (route) {
       case 'studio':
@@ -259,48 +190,80 @@ function Shell() {
     }
   }, [route, seed, openInStudio, libQuery]);
 
+  const meta = TITLES[route];
+
   return (
     <div className="app">
-      <Sidebar route={route} go={go} />
-      <div className="main">
-        <header className="topbar">
-          <WindowControls />
+      <header className="masthead">
+        <div className="brand">
+          <span className="emblem">
+            <Emblem size={24} />
+          </span>
+          <span className="wordmark">
+            <b>CODECRAFT</b>
+            <span>qr · barcode studio</span>
+          </span>
+        </div>
 
-          <div className="page-head">
-            <div className="topbar-title">{t(titleKey)}</div>
-            <div className="topbar-sub">{t(subKey)}</div>
-          </div>
+        <div className="hairline" />
 
-          <div className="search-wrap">
-            <Search size={16} />
-            <input
-              className="search-input"
-              placeholder={t('searchPlaceholder')}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  setLibQuery({ q: search, nonce: Date.now() });
-                  setRoute('library');
-                }
-              }}
-            />
-          </div>
+        <nav className="nav">
+          {NAV.map((item) => (
+            <button
+              key={item.id}
+              className={`nav-item ${route === item.id ? 'is-active' : ''}`}
+              onClick={() => setRoute(item.id)}
+              title={t(item.key)}
+            >
+              {item.icon}
+              <span>{t(item.key)}</span>
+            </button>
+          ))}
+        </nav>
 
-          <button className="btn btn-outline" onClick={() => setHistoryOpen(true)}>
-            <History size={16} />
+        <div className="mast-actions">
+          <button
+            className="ghost-btn"
+            title={t('searchPlaceholder')}
+            onClick={() => {
+              setLibQuery({ q: '', nonce: Date.now() });
+              setRoute('library');
+            }}
+          >
+            <Search size={15} />
+          </button>
+          <div className="hairline" />
+          <button className="ghost-btn" onClick={() => setHistoryOpen(true)} title={t('history')}>
+            <History size={15} />
             <span className="nowrap">{t('history')}</span>
           </button>
+          <button className="ghost-btn" onClick={toggleLang} title={t('settingsLanguage')}>
+            <Languages size={15} />
+            <span>{lang === 'fa' ? 'FA' : 'EN'}</span>
+          </button>
+          <button
+            className="ghost-btn"
+            onClick={toggleTheme}
+            title={theme === 'dark' ? t('settingsLight') : t('settingsDark')}
+          >
+            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
+          </button>
+          <WindowControls />
+        </div>
+      </header>
 
-          <IconButton label={t('settingsLanguage')} onClick={toggleLang}>
-            <Languages size={17} />
-          </IconButton>
-          <IconButton label={theme === 'dark' ? t('settingsLight') : t('settingsDark')} onClick={toggleTheme}>
-            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-          </IconButton>
-        </header>
-
-        <div className="content page-enter" key={route}>
+      <div className="content">
+        <div className="page-inner" key={route}>
+          <div className="page-intro">
+            <div>
+              <div className="eyebrow">{meta.eyebrow}</div>
+              <h1>{t(meta.title)}</h1>
+              <p>{t(meta.sub)}</p>
+            </div>
+            <div className="intro-mark" aria-hidden>
+              CODECRAFT
+            </div>
+          </div>
           {content}
         </div>
       </div>
@@ -336,8 +299,6 @@ function Shell() {
           </div>
         </div>
       )}
-
-      <span style={{ display: 'none' }}>{appInfo?.version}</span>
     </div>
   );
 }
