@@ -1,0 +1,38 @@
+# Changelog
+
+All notable changes to CODECRAFT are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
+[Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] — 2026-12-06
+
+First public release.
+
+### Added
+
+- **QR studio** — 11 content types (URL, text, Wi-Fi, phone, SMS, email, vCard, geo, calendar event,
+  social profiles, Telegram) with per-type forms and live validation.
+- **Barcode studio** — EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, ITF-14, Codabar, PDF417 and
+  Data Matrix, with GS1 mod-10 check digit calculation and verification.
+- **Design editor** — foreground/background colours, linear and radial gradients, six dot shapes,
+  three corner shapes, two corner-dot shapes, logo with size and margin, quiet zone, error-correction
+  level and output size up to 2048 px.
+- **Templates** — 10 built-in styles plus custom templates (create, name, apply, delete).
+- **Export** — PNG, true vector SVG, JPEG and PDF; transparent background, clipboard copy, direct
+  printing, label sheets.
+- **Batch generator** — CSV/TSV/XLSX import (data only, no macros), column mapping, naming patterns,
+  per-row validation with row numbers, ZIP of images or multi-page label PDF, progress, success/fail
+  counters and cancellation.
+- **Scanner** — webcam scanning with camera selection and permission prompt, image-file scanning,
+  format detection, copy, history and link opening only after explicit confirmation.
+- **Library** — local SQLite storage with thumbnails, search across name/content/tags, type filter,
+  favourites, sorting, rename, re-export, reopen in studio and confirmed deletion.
+- **Settings** — persistent dark/light theme, Persian RTL and English LTR, Jalali/Gregorian dates,
+  default output folder/size/format, scanner options, database size, `.ccbackup` backup and restore.
+- **Desktop shell** — frameless Electron window, strict production CSP, whitelisted IPC surface,
+  atomic database writes and camera permission limited to the app origin.
+
+### Known limitations
+
+- UPC-E is generated correctly but the bundled zxing decoder cannot read it back.
+- Builds are not code-signed yet, so Windows SmartScreen may warn on first launch.
