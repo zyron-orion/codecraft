@@ -314,6 +314,15 @@ h4 {
   border-color: var(--line-2);
 }
 
+.command-trigger:hover kbd {
+  transform: translateY(1px);
+  border-bottom-width: 1px;
+}
+
+.command-trigger kbd {
+  transition: transform 0.12s var(--ease), border-bottom-width 0.12s;
+}
+
 .command-trigger-text {
   flex: 1;
   min-width: 0;
@@ -541,13 +550,28 @@ h4 {
 .page-inner {
   max-width: var(--maxw);
   margin: 0 auto;
-  animation: rise 0.3s var(--ease);
+  animation: sheetInLtr 0.38s var(--ease) both;
 }
 
-@keyframes rise {
+html[dir='rtl'] .page-inner {
+  animation-name: sheetInRtl;
+}
+
+@keyframes sheetInLtr {
   from {
     opacity: 0;
-    transform: translateY(7px);
+    transform: translateX(-26px) rotate(-0.35deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sheetInRtl {
+  from {
+    opacity: 0;
+    transform: translateX(26px) rotate(0.35deg);
   }
   to {
     opacity: 1;
@@ -778,6 +802,10 @@ h4 {
   flex-direction: column;
   gap: 5px;
   margin-bottom: 14px;
+}
+
+.field:focus-within .field-label {
+  color: var(--gold-hi);
 }
 
 .field-label {
@@ -1252,6 +1280,26 @@ html[dir='rtl'] .switch.is-on .switch-thumb {
   align-items: start;
 }
 
+/* Machine steps in sequence on entry: inspector first, stage a beat later. */
+.studio > .inspector {
+  animation: stepIn 0.5s var(--ease) both;
+}
+
+.studio > .stage-col {
+  animation: stepIn 0.5s 0.09s var(--ease) both;
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* --- inspector --- */
 
 .inspector {
@@ -1699,6 +1747,7 @@ html[dir='rtl'] .switch.is-on .switch-thumb {
   transition: transform 0.18s ease-out, box-shadow 0.3s;
   transform-style: preserve-3d;
   will-change: transform;
+  overflow: hidden;
 }
 
 .plate.is-transparent {
@@ -1732,6 +1781,97 @@ html[dir='rtl'] .switch.is-on .switch-thumb {
   text-align: center;
   padding: 24px;
   line-height: 1.9;
+}
+
+/* Print head sweep: runs once on mount and on every successful save. Visual only. */
+.print-sweep {
+  position: absolute;
+  inset-inline: -8%;
+  top: 0;
+  height: 34%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(var(--accent-rgb), 0.18) 55%,
+    rgba(255, 255, 255, 0.4) 80%,
+    transparent
+  );
+  animation: sweep 0.75s var(--ease) both;
+}
+
+@keyframes sweep {
+  0% {
+    opacity: 0;
+    transform: translateY(-140%);
+  }
+  15% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(320%);
+  }
+}
+
+.plate-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+/* Save stamp: slams in over the plate corner, then fades. The plate background
+   is near-white in both themes, so the deep accent keeps AA contrast here. */
+.stamp {
+  position: absolute;
+  z-index: 5;
+  inset-inline-end: 9%;
+  bottom: 15%;
+  pointer-events: none;
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: var(--accent-deep);
+  border: 2.5px solid currentColor;
+  border-radius: 8px;
+  padding: 4px 10px;
+  background: rgba(255, 255, 255, 0.55);
+  animation: stampIn 1.8s var(--ease) both;
+}
+
+@keyframes stampIn {
+  0% {
+    opacity: 0;
+    transform: rotate(-8deg) scale(2.1);
+  }
+  18% {
+    opacity: 1;
+    transform: rotate(-8deg) scale(1);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-8deg) scale(1.02);
+  }
+}
+
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .stage-foot {
@@ -2091,10 +2231,18 @@ html[dir='rtl'] .switch.is-on .switch-thumb {
   transition: border-color 0.18s, box-shadow 0.18s, transform 0.18s;
 }
 
+.lib-card:nth-child(odd) {
+  transform: rotate(0.6deg);
+}
+
+.lib-card:nth-child(even) {
+  transform: rotate(-0.6deg);
+}
+
 .lib-card:hover {
   border-color: var(--line-2);
   box-shadow: var(--shadow-sm);
-  transform: translateY(-2px);
+  transform: translateY(-3px) rotate(0deg);
 }
 
 .lib-thumb {
@@ -2257,12 +2405,48 @@ html[dir='rtl'] .switch.is-on .switch-thumb {
   border-radius: 0 0 10px 0;
 }
 
+/* Scan beam runs only while the camera session is on, and the stop button
+   in the scanner panel is its pause control. */
+.scan-beam {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  top: 18%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--gold-hi);
+  box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.85);
+  pointer-events: none;
+  animation: beamMove 2.1s ease-in-out infinite alternate;
+}
+
+@keyframes beamMove {
+  from {
+    top: 18%;
+  }
+  to {
+    top: 80%;
+  }
+}
+
 .scan-result {
   margin-top: 12px;
   border: 1px solid var(--line);
   border-radius: var(--r-md);
   background: var(--sheet-2);
   padding: 12px;
+  animation: receiptIn 0.45s var(--ease) both;
+}
+
+@keyframes receiptIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) rotate(0.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .scan-content {
@@ -2372,6 +2556,26 @@ table.data tr.is-bad td {
   height: 100%;
   background: var(--gold-grad);
   transition: width 0.2s linear;
+}
+
+/* Conveyor belt stripes move only while a batch run is active. */
+.progress.is-running > div {
+  background-image: repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.22) 0 8px,
+      transparent 8px 16px
+    ),
+    var(--gold-grad);
+  animation: belt 0.7s linear infinite;
+}
+
+@keyframes belt {
+  from {
+    background-position: 22px 0, 0 0;
+  }
+  to {
+    background-position: 0 0, 0 0;
+  }
 }
 
 .stat-row {
@@ -2610,7 +2814,7 @@ table.data tr.is-bad td {
   border: 1px solid var(--line-2);
   background: var(--glass);
   backdrop-filter: blur(10px);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 3px 0 var(--accent-deep), var(--shadow-sm);
   font-size: 12px;
   animation: toastIn 0.24s var(--ease);
 }
@@ -2657,6 +2861,7 @@ table.data tr.is-bad td {
   border: 1px solid var(--line);
   color: var(--muted);
   margin-bottom: 4px;
+  animation: popIn 0.5s var(--ease) both;
 }
 
 .empty-title {

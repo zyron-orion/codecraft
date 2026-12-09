@@ -436,7 +436,7 @@ export function BatchPage() {
               <div className="card-title">{t('batchProgress')}</div>
               <Badge tone={running ? 'gold' : 'ok'}>{progressPct}%</Badge>
             </div>
-            <div className="progress">
+            <div className={`progress ${running ? 'is-running' : ''}`}>
               <div style={{ width: `${progressPct}%` }} />
             </div>
             <div className="stat-row" style={{ marginTop: 12 }}>

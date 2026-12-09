@@ -152,7 +152,12 @@ export function ScannerPage({ onOpenStudio }: { onOpenStudio: (seed: StudioSeed)
               </div>
             </div>
           )}
-          {cameraOn && <div className="scan-frame"><span /></div>}
+          {cameraOn && (
+            <>
+              <div className="scan-frame"><span /></div>
+              <div className="scan-beam" aria-hidden />
+            </>
+          )}
         </div>
 
         <div className="row" style={{ gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
@@ -213,7 +218,7 @@ export function ScannerPage({ onOpenStudio }: { onOpenStudio: (seed: StudioSeed)
             {t('noResultYet')}
           </div>
         ) : (
-          <div className="scan-result" style={{ marginTop: 10 }}>
+          <div className="scan-result" key={result.text} style={{ marginTop: 10 }}>
             <div className="row-between" style={{ marginBottom: 8 }}>
               <Badge tone="gold">{result.format || t('unknown')}</Badge>
               <span className="muted tiny">{t('codeTypeDetected')}</span>

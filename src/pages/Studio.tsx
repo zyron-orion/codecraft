@@ -3,6 +3,7 @@ import QRCodeStyling from 'qr-code-styling';
 import {
   Barcode,
   Calendar,
+  Check,
   ChevronDown,
   Contact,
   Copy,
@@ -155,6 +156,7 @@ function LivePreview({
   showText,
   valid,
   tilt,
+  printNonce,
 }: {
   mode: CodeKind;
   content: string;
@@ -163,11 +165,13 @@ function LivePreview({
   showText: boolean;
   valid: boolean;
   tilt: boolean;
+  printNonce: number;
 }) {
   const qrHost = useRef<HTMLDivElement>(null);
   const bcHost = useRef<HTMLDivElement>(null);
   const qrRef = useRef<QRCodeStyling | null>(null);
   const [rot, setRot] = useState('');
+  const [glare, setGlare] = useState<{ x: number; y: number; o: number }>({ x: 50, y: 50, o: 0 });
 
   const onTiltMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!tilt || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -175,6 +179,7 @@ function LivePreview({
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
     setRot(`rotateX(${(-py * 10).toFixed(2)}deg) rotateY(${(px * 12).toFixed(2)}deg) translateZ(0)`);
+    setGlare({ x: (px + 0.5) * 100, y: (py + 0.5) * 100, o: 1 });
   };
 
   useEffect(() => {
@@ -217,8 +222,20 @@ function LivePreview({
       className={`plate ${style.transparent ? 'is-transparent' : ''}`}
       style={rot ? { transform: rot } : undefined}
       onMouseMove={onTiltMove}
-      onMouseLeave={() => setRot('')}
+      onMouseLeave={() => {
+        setRot('');
+        setGlare((g) => ({ ...g, o: 0 }));
+      }}
     >
+      <div className="print-sweep" key={printNonce} aria-hidden />
+      <div
+        className="plate-glare"
+        aria-hidden
+        style={{
+          opacity: glare.o,
+          background: `radial-gradient(330px circle at ${glare.x}% ${glare.y}%, rgba(255,255,255,0.3), transparent 62%)`,
+        }}
+      />
       <div ref={qrHost} style={{ display: mode === 'qr' ? 'block' : 'none', width: '100%', height: '100%' }} />
       <div
         ref={bcHost}
@@ -243,6 +260,8 @@ export function Studio({ seed, onOpenLibrary }: { seed: StudioSeed | null; onOpe
   const [barcodeText, setBarcodeText] = useState('CODECRAFT-2026');
   const [showText, setShowText] = useState(true);
   const [tilt3d, setTilt3d] = useState(true);
+  const [printNonce, setPrintNonce] = useState(0);
+  const [justCopied, setJustCopied] = useState(false);
   const [codeName, setCodeName] = useState('');
   const [exportFormat, setExportFormat] = useState<ExportFormat>('png');
   const [exportOpen, setExportOpen] = useState(false);
@@ -332,6 +351,7 @@ export function Studio({ seed, onOpenLibrary }: { seed: StudioSeed | null; onOpe
       db.insertCode(code);
       bumpData();
       lastSavedContent.current = content;
+      setPrintNonce((n) => n + 1);
       toast(t('saved'));
       return code;
     } catch {
@@ -358,6 +378,10 @@ export function Studio({ seed, onOpenLibrary }: { seed: StudioSeed | null; onOpe
     if (!valid) return;
     const ok = await copyTarget(target, 1024);
     toast(ok ? t('copied') : t('exportFailed'), ok ? 'ok' : 'err');
+    if (ok) {
+      setJustCopied(true);
+      window.setTimeout(() => setJustCopied(false), 1400);
+    }
   };
 
   const doPrint = async () => {
@@ -961,7 +985,12 @@ export function Studio({ seed, onOpenLibrary }: { seed: StudioSeed | null; onOpe
 
             <div className="stage-main">
               <div className="plate-wrap">
-                <LivePreview mode={mode} content={content} style={style} formatId={activeFormat} showText={showText} valid={valid} tilt={tilt3d} />
+                <LivePreview mode={mode} content={content} style={style} formatId={activeFormat} showText={showText} valid={valid} tilt={tilt3d} printNonce={printNonce} />
+                {printNonce > 0 && (
+                  <div className="stamp" key={`stamp-${printNonce}`} aria-hidden>
+                    {t('saved')}
+                  </div>
+                )}
               </div>
 
               <aside className="stage-side">
@@ -995,8 +1024,8 @@ export function Studio({ seed, onOpenLibrary }: { seed: StudioSeed | null; onOpe
                 </div>
 
                 <div className="side-actions">
-                  <button className="action" onClick={quickCopy} disabled={!valid}>
-                    <Copy size={12} /> {t('copy')}
+                  <button className={`action ${justCopied ? 'is-on' : ''}`} onClick={quickCopy} disabled={!valid} aria-live="polite">
+                    {justCopied ? <Check size={12} /> : <Copy size={12} />} {justCopied ? t('copied') : t('copy')}
                   </button>
                   <button className="action" onClick={openExport} disabled={!valid}>
                     <Download size={12} /> {t('download')}
