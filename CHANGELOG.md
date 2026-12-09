@@ -4,6 +4,29 @@ All notable changes to CODECRAFT are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **New interface.** The editorial masthead is replaced by a minimal workshop layout: a left rail
+  with solid pictogram icons for every section, a top bar with a command palette trigger, chunky
+  pressable primary buttons and boxed inputs. Direction is recorded in `DESIGN.md`.
+- Every icon in the app now comes from one in-house solid pictogram set (`src/components/icons.tsx`)
+  in a single filled silhouette style. The `lucide-react` dependency was removed.
+- Palette rebuilt around slate ink and warm paper with one user-chosen accent (coral, teal, amber
+  or sky) that drives both dark and light themes. Vazirmatn now carries headings as well as body
+  text, and the Cormorant Garamond dependency was dropped from the bundle.
+
+### Added
+
+- Command palette (`Ctrl+K`): jump to any section, search the library, open history, or flip
+  theme and language from the keyboard, with arrow-key navigation and an explicit empty state.
+- Accent color picker in Settings, persisted with the other settings and applied to both themes.
+- 3D preview tilt in the studio that follows the pointer over the plate, with an on-screen toggle
+  and automatic disable under `prefers-reduced-motion`. The tilt is visual only and never changes
+  exported files.
+- Duplicate action in the library, next to edit and download.
+
 ## [1.1.0] — 2026-12-06
 
 ### Changed

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Camera, ClipboardCopy, ExternalLink, FileImage, History, ScanLine, Square, StopCircle, Wand2 } from 'lucide-react';
+import { Camera, ClipboardCopy, ExternalLink, FileImage, History, ScanLine, Square, StopCircle, Wand2 } from '../components/icons';
 import { Badge, Button, Card, Field, Select, Spinner } from '../components/ui';
 import { useApp } from '../store';
 import { t } from '../i18n';

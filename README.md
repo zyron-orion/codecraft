@@ -8,8 +8,8 @@
 ![آفلاین](https://img.shields.io/badge/offline-100%25-6cbf8b)
 ![Electron](https://img.shields.io/badge/Electron-33-19191b)
 
-نرم‌افزار دسکتاپ آفلاین برای ساخت، طراحی، اسکن و مدیریت QR Code و بارکد — با هویت بصری مشکی زغالی،
-طلایی شامپاینی و کرم.
+نرم‌افزار دسکتاپ آفلاین برای ساخت، طراحی، اسکن و مدیریت QR Code و بارکد، با رابط «کارگاه سه‌بعدی»
+شامل آیکون‌های توپر مینیمال، پیش‌نمایش سه‌بعدی چرخان و پالت فرمان با کلیدهای میانبر.
 
 <img src="docs/screenshots/studio-dark.png" alt="CODECRAFT Studio" width="100%">
 
@@ -65,11 +65,20 @@ Data Matrix, PDF417, Aztec, Code 128/39, EAN-13/8, UPC-A/E, ITF and Codabar. Cop
 history, reopen it in the studio, and open links only after an explicit confirmation.
 
 **Library** — everything is stored in a local SQLite database with thumbnails: search by name, content
-or tags, filter by type, mark favourites, sort, rename, re-export, reopen in the studio and delete with
-confirmation.
+or tags, filter by type, mark favourites, sort, rename, duplicate, re-export, reopen in the studio and
+delete with confirmation.
 
-**Settings** — persistent dark/light theme, Persian RTL and English LTR, Jalali/Gregorian dates,
-default output folder/size/format, scanner options, database size, `.ccbackup` backup and restore.
+**Settings** — persistent dark/light theme, four accent colors (coral, teal, amber, sky) applied to
+both themes, Persian RTL and English LTR, Jalali/Gregorian dates, default output folder/size/format,
+scanner options, database size, `.ccbackup` backup and restore.
+
+**Command palette & shortcuts** — `Ctrl+K` opens a keyboard-first palette to jump between sections,
+search the library, open history and flip theme or language. `Ctrl+1` to `Ctrl+5` jump between
+sections and `Ctrl+S` saves the current studio code.
+
+**3D preview** — the studio plate tilts toward the pointer so the code reads as a physical printed
+object. It has an on-screen toggle, turns off under reduced-motion settings, and never affects the
+exported file.
 
 ---
 
@@ -128,8 +137,9 @@ src/lib/scanner.ts   zxing decoding for camera and image files
 src/lib/db.ts        SQLite layer (sql.js) and data model
 src/lib/templates.ts built-in styles and design defaults
 src/pages/           studio, scanner, library, batch, settings, about
-src/components/      design system (buttons, fields, modal, export dialog)
-src/styles.css       charcoal ↔ champagne palette, dark and cream themes
+src/components/      design system (buttons, fields, modal, export dialog, solid pictogram icons)
+src/styles.css       slate and paper palette with user accent themes, dark and light
+DESIGN.md            design direction, dials and decision reasons
 ```
 
 ### Releases

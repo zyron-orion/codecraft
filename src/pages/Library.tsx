@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  Copy,
   Download,
   Layers,
   Library as LibraryIcon,
@@ -10,13 +11,13 @@ import {
   Star,
   Trash2,
   Wand2,
-} from 'lucide-react';
+} from '../components/icons';
 import { Badge, Button, Card, EmptyState, Field, Modal, Select, TextInput } from '../components/ui';
 import { ExportModal } from '../components/ExportModal';
 import { useApp } from '../store';
 import { t } from '../i18n';
 import * as db from '../lib/db';
-import { formatDate, relativeDay, truncate } from '../lib/format';
+import { formatDate, relativeDay, truncate, uid } from '../lib/format';
 import type { SavedCode } from '../types';
 import type { ExportTarget } from '../lib/export';
 import type { StudioSeed } from './Studio';
@@ -75,6 +76,19 @@ export function LibraryPage({
     db.deleteCode(code.id);
     bumpData();
     toast(t('deleted'));
+  };
+
+  const duplicate = (code: SavedCode) => {
+    const now = Date.now();
+    db.insertCode({
+      ...code,
+      id: uid('code'),
+      name: `${code.name} (${t('duplicate')})`,
+      createdAt: now,
+      updatedAt: now,
+    });
+    bumpData();
+    toast(t('saved'));
   };
 
   const saveEdit = () => {
@@ -180,6 +194,16 @@ export function LibraryPage({
                 </Button>
                 <Button size="sm" variant="ghost" icon={<Download size={13} />} onClick={() => setExportCode(code)}>
                   {t('download')}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<Copy size={13} />}
+                  onClick={() => duplicate(code)}
+                  title={t('duplicate')}
+                  aria-label={`${t('duplicate')}: ${code.name}`}
+                >
+                  {''}
                 </Button>
                 <Button
                   size="sm"

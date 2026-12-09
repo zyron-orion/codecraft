@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { ChevronDown, X } from './icons';
 
 export function cx(...parts: (string | false | null | undefined)[]): string {
   return parts.filter(Boolean).join(' ');
@@ -96,7 +97,7 @@ export function Select({
         {children}
       </select>
       <span className="select-caret" aria-hidden>
-        ▾
+        <ChevronDown size={12} />
       </span>
     </div>
   );
@@ -278,7 +279,7 @@ export function Modal({
         <header className="modal-head">
           <h3>{title}</h3>
           <IconButton label="close" onClick={onClose}>
-            ✕
+            <X size={16} />
           </IconButton>
         </header>
         <div className="modal-body">{children}</div>

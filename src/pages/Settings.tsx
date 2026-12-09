@@ -12,14 +12,21 @@ import {
   Sun,
   Trash2,
   Palette,
-} from 'lucide-react';
+} from '../components/icons';
 import { Badge, Button, Card, Field, Select, Switch } from '../components/ui';
 import { useApp } from '../store';
 import { t } from '../i18n';
 import * as db from '../lib/db';
 import { bytesLabel } from '../lib/format';
 import { base64ToBytes, bytesToBase64, cc, isElectron, saveBlob } from '../lib/platform';
-import type { AppSettings, Lang, Theme } from '../types';
+import type { Accent, AppSettings, Lang, Theme } from '../types';
+
+const ACCENTS: { id: Accent; key: string; hi: string; base: string; deep: string }[] = [
+  { id: 'coral', key: 'accentCoral', hi: '#FF9B78', base: '#FF6A3D', deep: '#C2441D' },
+  { id: 'teal', key: 'accentTeal', hi: '#5EEAD4', base: '#14B8A6', deep: '#0F766E' },
+  { id: 'amber', key: 'accentAmber', hi: '#FCD34D', base: '#F59E0B', deep: '#B45309' },
+  { id: 'sky', key: 'accentSky', hi: '#7DD3FC', base: '#38BDF8', deep: '#0369A1' },
+];
 
 export function SettingsPage() {
   const { settings, patchSettings, resetAllSettings, toast, askConfirm, appInfo, bumpData, dataVersion, reloadTemplates } = useApp();
@@ -122,6 +129,27 @@ export function SettingsPage() {
             >
               {t('settingsLight')}
             </Button>
+          </div>
+        </div>
+
+        <div className="setting-row">
+          <div className="setting-col">
+            <span className="lbl">{t('accent')}</span>
+            <span className="hint">{t('accentCoral')} / {t('accentTeal')} / {t('accentAmber')} / {t('accentSky')}</span>
+          </div>
+          <div className="row" style={{ gap: 8 }}>
+            {ACCENTS.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                className={`accent-swatch ${settings.accent === a.id ? 'is-active' : ''}`}
+                style={{ ['--tile-hi' as string]: a.hi, ['--tile-base' as string]: a.base, ['--tile-deep' as string]: a.deep }}
+                onClick={() => patchSettings({ accent: a.id })}
+                aria-pressed={settings.accent === a.id}
+                aria-label={t(a.key)}
+                title={t(a.key)}
+              />
+            ))}
           </div>
         </div>
 

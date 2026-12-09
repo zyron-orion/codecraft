@@ -1,5 +1,5 @@
 import React from 'react';
-import { ExternalLink, Github, ShieldCheck, Cpu, Package } from 'lucide-react';
+import { ExternalLink, Github, ShieldCheck, Cpu, Package, QrCode } from '../components/icons';
 import { Badge, Button, Card } from '../components/ui';
 import { useApp } from '../store';
 import { t } from '../i18n';
@@ -17,7 +17,6 @@ const LIBS = [
   ['JSZip', 'MIT / GPLv3'],
   ['PapaParse', 'MIT'],
   ['SheetJS (xlsx)', 'Apache-2.0'],
-  ['lucide-react', 'ISC'],
   ['Vazirmatn', 'OFL-1.1'],
   ['Electron', 'MIT'],
 ];
@@ -29,15 +28,7 @@ export function AboutPage() {
     <div className="stack" style={{ gap: 16 }}>
       <div className="about-hero">
         <div className="mark">
-          <svg width="34" height="34" viewBox="0 0 48 48" fill="none">
-            <g fill="#191307">
-              <rect x="6" y="6" width="14" height="14" rx="4" />
-              <rect x="28" y="6" width="14" height="14" rx="4" />
-              <rect x="6" y="28" width="14" height="14" rx="4" />
-              <rect x="24" y="24" width="8" height="8" rx="2.4" />
-              <rect x="34" y="28" width="8" height="8" rx="2.4" />
-            </g>
-          </svg>
+          <QrCode size={36} />
         </div>
         <div style={{ flex: 1 }}>
           <h2>CODECRAFT</h2>

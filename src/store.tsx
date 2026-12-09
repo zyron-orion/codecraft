@@ -110,10 +110,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = settings.theme;
+    root.dataset.accent = settings.accent || 'coral';
     root.lang = settings.lang;
     root.dir = settings.lang === 'fa' ? 'rtl' : 'ltr';
     document.body.classList.toggle('is-dark', settings.theme === 'dark');
-  }, [settings.theme, settings.lang]);
+  }, [settings.theme, settings.accent, settings.lang]);
 
   // flush the database when the window goes away
   useEffect(() => {

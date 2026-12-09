@@ -12,6 +12,7 @@ let pendingSave = false;
 
 export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'dark',
+  accent: 'coral',
   lang: 'fa',
   outputDir: '',
   defaultSize: 512,

@@ -27,7 +27,7 @@ import {
   Upload,
   Wifi,
   X,
-} from 'lucide-react';
+} from '../components/icons';
 import { useApp } from '../store';
 import { t } from '../i18n';
 import { buildQrPayload, emptyForm, QR_TYPES, SOCIAL_NETWORKS } from '../lib/payloads';
@@ -154,6 +154,7 @@ function LivePreview({
   formatId,
   showText,
   valid,
+  tilt,
 }: {
   mode: CodeKind;
   content: string;
@@ -161,10 +162,20 @@ function LivePreview({
   formatId: string;
   showText: boolean;
   valid: boolean;
+  tilt: boolean;
 }) {
   const qrHost = useRef<HTMLDivElement>(null);
   const bcHost = useRef<HTMLDivElement>(null);
   const qrRef = useRef<QRCodeStyling | null>(null);
+  const [rot, setRot] = useState('');
+
+  const onTiltMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!tilt || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setRot(`rotateX(${(-py * 10).toFixed(2)}deg) rotateY(${(px * 12).toFixed(2)}deg) translateZ(0)`);
+  };
 
   useEffect(() => {
     if (!qrHost.current) return;
@@ -202,7 +213,12 @@ function LivePreview({
   }, [mode, content, style, formatId, showText, valid]);
 
   return (
-    <div className={`plate ${style.transparent ? 'is-transparent' : ''}`}>
+    <div
+      className={`plate ${style.transparent ? 'is-transparent' : ''}`}
+      style={rot ? { transform: rot } : undefined}
+      onMouseMove={onTiltMove}
+      onMouseLeave={() => setRot('')}
+    >
       <div ref={qrHost} style={{ display: mode === 'qr' ? 'block' : 'none', width: '100%', height: '100%' }} />
       <div
         ref={bcHost}
@@ -226,6 +242,7 @@ export function Studio({ seed, onOpenLibrary }: { seed: StudioSeed | null; onOpe
   const [barcodeFormat, setBarcodeFormat] = useState('code128');
   const [barcodeText, setBarcodeText] = useState('CODECRAFT-2026');
   const [showText, setShowText] = useState(true);
+  const [tilt3d, setTilt3d] = useState(true);
   const [codeName, setCodeName] = useState('');
   const [exportFormat, setExportFormat] = useState<ExportFormat>('png');
   const [exportOpen, setExportOpen] = useState(false);
@@ -455,7 +472,9 @@ export function Studio({ seed, onOpenLibrary }: { seed: StudioSeed | null; onOpe
                           onClick={() => set('type', ty.id)}
                           title={t(ty.labelKey)}
                         >
-                          {TYPE_ICONS[ty.id]}
+                          <span className="tone-tile" aria-hidden>
+                            {TYPE_ICONS[ty.id]}
+                          </span>
                           <span>{t(ty.labelKey)}</span>
                         </button>
                       ))}
@@ -925,6 +944,15 @@ export function Studio({ seed, onOpenLibrary }: { seed: StudioSeed | null; onOpe
                   {mode === 'qr' ? 'QR' : getFormat(activeFormat).name} · {style.size}px
                 </span>
                 <span className="badge">ECL {style.ecl}</span>
+                <button
+                  type="button"
+                  className={`action ${tilt3d ? 'is-on' : ''}`}
+                  aria-pressed={tilt3d}
+                  onClick={() => setTilt3d((v) => !v)}
+                  title={t('preview3d')}
+                >
+                  3D · {t('preview3d')}
+                </button>
               </div>
               <div className="live">
                 <i className="pulse" /> {t('livePreview')}
@@ -933,7 +961,7 @@ export function Studio({ seed, onOpenLibrary }: { seed: StudioSeed | null; onOpe
 
             <div className="stage-main">
               <div className="plate-wrap">
-                <LivePreview mode={mode} content={content} style={style} formatId={activeFormat} showText={showText} valid={valid} />
+                <LivePreview mode={mode} content={content} style={style} formatId={activeFormat} showText={showText} valid={valid} tilt={tilt3d} />
               </div>
 
               <aside className="stage-side">

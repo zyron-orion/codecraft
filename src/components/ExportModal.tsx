@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Copy, Download, FileText, Loader2, Printer } from 'lucide-react';
+import { Copy, Download, FileText, Loader2, Printer } from './icons';
 import { Button, Field, Modal, Select, Switch } from './ui';
 import { blobToDataUrl } from '../lib/render';
 import { copyTarget, exportPdf, exportTarget, printSingle, renderTargetBlob, type ExportFormat, type ExportTarget } from '../lib/export';

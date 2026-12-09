@@ -1,5 +1,6 @@
 export type Lang = 'fa' | 'en';
 export type Theme = 'dark' | 'light';
+export type Accent = 'coral' | 'teal' | 'amber' | 'sky';
 export type CodeKind = 'qr' | 'barcode';
 
 export type QrTypeId =
@@ -130,6 +131,7 @@ export interface ScanRecord {
 
 export interface AppSettings {
   theme: Theme;
+  accent: Accent;
   lang: Lang;
   outputDir: string;
   defaultSize: number;

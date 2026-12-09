@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
-import { AlertTriangle, CheckCircle2, FileSpreadsheet, Layers, Loader2, Play, Square, Upload } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileSpreadsheet, Layers, Loader2, Play, Square, Upload } from '../components/icons';
 import { Badge, Button, Card, EmptyState, Field, Select, Switch, TextInput } from '../components/ui';
 import { useApp } from '../store';
 import { t } from '../i18n';

@@ -1,20 +1,15 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Copy,
   History,
   Languages,
-  Library,
   Minus,
   Moon,
   Search,
-  Settings,
   Square,
   Sun,
   X,
-  Home,
-  Layers,
-  ScanLine,
-  Info,
-} from 'lucide-react';
+} from './components/icons';
 import { AppProvider, useApp } from './store';
 import { t } from './i18n';
 import * as db from './lib/db';
@@ -26,31 +21,121 @@ import { BatchPage } from './pages/Batch';
 import { SettingsPage } from './pages/Settings';
 import { AboutPage } from './pages/About';
 import { IconButton } from './components/ui';
+import { SolidIcon, type SolidKind } from './components/icons';
 import type { Lang } from './types';
 
 export type Route = 'studio' | 'scanner' | 'library' | 'batch' | 'settings' | 'about';
 
-const NAV: { id: Route; icon: React.ReactNode; key: string }[] = [
-  { id: 'studio', icon: <Home size={14} />, key: 'navHome' },
-  { id: 'scanner', icon: <ScanLine size={14} />, key: 'navScanner' },
-  { id: 'library', icon: <Library size={14} />, key: 'navLibrary' },
-  { id: 'batch', icon: <Layers size={14} />, key: 'navBatch' },
-  { id: 'settings', icon: <Settings size={14} />, key: 'navSettings' },
-  { id: 'about', icon: <Info size={14} />, key: 'navAbout' },
+const NAV: { id: Route; icon: SolidKind; key: string }[] = [
+  { id: 'studio', icon: 'home', key: 'navHome' },
+  { id: 'scanner', icon: 'scan', key: 'navScanner' },
+  { id: 'library', icon: 'books', key: 'navLibrary' },
+  { id: 'batch', icon: 'batch', key: 'navBatch' },
+  { id: 'settings', icon: 'gear', key: 'navSettings' },
+  { id: 'about', icon: 'info', key: 'navAbout' },
 ];
 
-function Emblem({ size = 26 }: { size?: number }) {
+interface PaletteAction {
+  id: string;
+  label: string;
+  hint?: string;
+  run: () => void;
+}
+
+function CommandPalette({ open, onClose, actions }: { open: boolean; onClose: () => void; actions: PaletteAction[] }) {
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return actions;
+    return actions.filter((a) => `${a.label} ${a.hint || ''}`.toLowerCase().includes(q));
+  }, [query, actions]);
+
+  useEffect(() => {
+    if (!open) return;
+    setQuery('');
+    setActive(0);
+    const id = setTimeout(() => inputRef.current?.focus(), 40);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActive((v) => (filtered.length ? (v + 1) % filtered.length : 0));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActive((v) => (filtered.length ? (v - 1 + filtered.length) % filtered.length : 0));
+      } else if (e.key === 'Enter') {
+        const action = filtered[active];
+        if (action) {
+          e.preventDefault();
+          onClose();
+          action.run();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open, onClose, filtered, active]);
+
+  if (!open) return null;
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden>
-      <g fill="currentColor">
-        <rect x="4" y="4" width="13" height="13" rx="4" />
-        <rect x="31" y="4" width="13" height="13" rx="4" />
-        <rect x="4" y="31" width="13" height="13" rx="4" />
-        <rect x="22" y="22" width="7" height="7" rx="2" />
-        <rect x="33" y="31" width="11" height="11" rx="3.4" />
-        <rect x="22" y="36" width="7" height="6" rx="2" />
-      </g>
-    </svg>
+    <div className="palette-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="palette" role="dialog" aria-modal="true" aria-label={t('commandPlaceholder')}>
+        <div className="palette-search">
+          <Search size={17} aria-hidden />
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActive(0);
+            }}
+            placeholder={t('commandPlaceholder')}
+            aria-label={t('commandPlaceholder')}
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="palette-list"
+          />
+          <kbd>Esc</kbd>
+        </div>
+        {filtered.length ? (
+          <div className="palette-list" id="palette-list" role="listbox">
+            {filtered.map((action, i) => (
+              <button
+                key={action.id}
+                type="button"
+                role="option"
+                aria-selected={i === active}
+                className={`palette-item ${i === active ? 'is-active' : ''}`}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => {
+                  onClose();
+                  action.run();
+                }}
+              >
+                <span className="palette-item-label">{action.label}</span>
+                {action.hint && <span className="palette-item-hint">{action.hint}</span>}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <div className="palette-empty">
+            <span>{t('commandEmpty')}</span>
+            <button type="button" className="btn btn-outline btn-sm" onClick={() => setQuery('')}>
+              {t('searchPlaceholder')}
+            </button>
+          </div>
+        )}
+        <div className="palette-foot">{t('commandHint')}</div>
+      </div>
+    </div>
   );
 }
 
@@ -68,7 +153,7 @@ function WindowControls() {
         <Minus size={14} />
       </button>
       <button className="win-btn" onClick={() => cc?.toggleMaximize().then(setMax)} aria-label="maximize">
-        {max ? <Layers size={12} /> : <Square size={12} />}
+        {max ? <Copy size={11} /> : <Square size={12} />}
       </button>
       <button className="win-btn win-close" onClick={() => cc?.close()} aria-label="close">
         <X size={15} />
@@ -85,12 +170,17 @@ function HistoryPanel({ open, onClose }: { open: boolean; onClose: () => void })
     if (!open) return;
     setScans(db.listScans(30));
     setCodes(db.listCodes({ limit: 30 }));
-  }, [open]);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
 
   if (!open) return null;
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className="modal" style={{ width: 520 }}>
+      <div className="modal" style={{ width: 520 }} role="dialog" aria-modal="true" aria-label={t('historyTitle')}>
         <header className="modal-head">
           <h3>{t('historyTitle')}</h3>
           <IconButton label={t('close')} onClick={onClose}>
@@ -146,6 +236,7 @@ const TITLES: Record<Route, { title: string; sub: string; eyebrow: string }> = {
 function Shell() {
   const { lang, theme, patchSettings, toasts, confirmState, resolveConfirm } = useApp();
   const [route, setRoute] = useState<Route>('studio');
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [seed, setSeed] = useState<StudioSeed | null>(null);
   const [libQuery, setLibQuery] = useState<{ q: string; nonce: number }>({ q: '', nonce: 0 });
@@ -158,6 +249,11 @@ function Shell() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!e.ctrlKey && !e.metaKey) return;
+      if (e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+        return;
+      }
       const map: Record<string, Route> = { '1': 'studio', '2': 'scanner', '3': 'library', '4': 'batch', '5': 'settings' };
       if (map[e.key]) {
         e.preventDefault();
@@ -192,12 +288,40 @@ function Shell() {
 
   const meta = TITLES[route];
 
+  const paletteActions: PaletteAction[] = [
+    ...NAV.map((item, i) => ({
+      id: `go-${item.id}`,
+      label: t(item.key),
+      hint: i < 5 ? `Ctrl+${i + 1}` : undefined,
+      run: () => setRoute(item.id),
+    })),
+    {
+      id: 'go-library-search',
+      label: t('searchPlaceholder'),
+      run: () => {
+        setLibQuery({ q: '', nonce: Date.now() });
+        setRoute('library');
+      },
+    },
+    { id: 'open-history', label: t('history'), run: () => setHistoryOpen(true) },
+    {
+      id: 'toggle-theme',
+      label: theme === 'dark' ? t('settingsLight') : t('settingsDark'),
+      run: toggleTheme,
+    },
+    {
+      id: 'toggle-lang',
+      label: `${t('settingsLanguage')}: ${lang === 'fa' ? 'English' : 'فارسی'}`,
+      run: toggleLang,
+    },
+  ];
+
   return (
     <div className="app">
-      <header className="masthead">
+      <aside className="rail">
         <div className="brand">
-          <span className="emblem">
-            <Emblem size={24} />
+          <span className="emblem-3d">
+            <SolidIcon kind="qr" size={26} />
           </span>
           <span className="wordmark">
             <b>CODECRAFT</b>
@@ -205,69 +329,82 @@ function Shell() {
           </span>
         </div>
 
-        <div className="hairline" />
-
-        <nav className="nav">
+        <nav className="nav" aria-label="CODECRAFT">
           {NAV.map((item) => (
             <button
               key={item.id}
+              type="button"
               className={`nav-item ${route === item.id ? 'is-active' : ''}`}
               onClick={() => setRoute(item.id)}
               title={t(item.key)}
+              aria-label={t(item.key)}
+              aria-current={route === item.id ? 'page' : undefined}
             >
-              {item.icon}
+              <SolidIcon kind={item.icon} size={25} />
               <span>{t(item.key)}</span>
             </button>
           ))}
         </nav>
 
-        <div className="mast-actions">
-          <button
-            className="ghost-btn"
-            title={t('searchPlaceholder')}
-            onClick={() => {
-              setLibQuery({ q: '', nonce: Date.now() });
-              setRoute('library');
-            }}
-          >
-            <Search size={15} />
-          </button>
-          <div className="hairline" />
-          <button className="ghost-btn" onClick={() => setHistoryOpen(true)} title={t('history')}>
-            <History size={15} />
-            <span className="nowrap">{t('history')}</span>
-          </button>
-          <button className="ghost-btn" onClick={toggleLang} title={t('settingsLanguage')}>
-            <Languages size={15} />
-            <span>{lang === 'fa' ? 'FA' : 'EN'}</span>
-          </button>
-          <button
-            className="ghost-btn"
-            onClick={toggleTheme}
-            title={theme === 'dark' ? t('settingsLight') : t('settingsDark')}
-          >
-            {theme === 'dark' ? <Sun size={15} /> : <Moon size={15} />}
-          </button>
-          <WindowControls />
+        <div className="rail-foot">
+          <span className="rail-tagline">{t('appTagline')}</span>
         </div>
-      </header>
+      </aside>
 
-      <div className="content">
-        <div className="page-inner" key={route}>
-          <div className="page-intro">
-            <div>
-              <div className="eyebrow">{meta.eyebrow}</div>
-              <h1>{t(meta.title)}</h1>
-              <p>{t(meta.sub)}</p>
-            </div>
-            <div className="intro-mark" aria-hidden>
-              CODECRAFT
-            </div>
+      <div className="main-col">
+        <header className="topbar">
+          <button
+            type="button"
+            className="command-trigger"
+            onClick={() => setPaletteOpen(true)}
+            title={t('commandPlaceholder')}
+            aria-label={t('commandPlaceholder')}
+          >
+            <Search size={15} aria-hidden />
+            <span className="command-trigger-text">{t('commandPlaceholder')}</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <div className="mast-actions">
+            <button className="ghost-btn" onClick={() => setHistoryOpen(true)} title={t('history')} aria-label={t('history')}>
+              <History size={15} aria-hidden />
+              <span className="nowrap">{t('history')}</span>
+            </button>
+            <button
+              className="ghost-btn"
+              onClick={toggleLang}
+              title={t('settingsLanguage')}
+              aria-label={t('settingsLanguage')}
+            >
+              <Languages size={15} aria-hidden />
+              <span>{lang === 'fa' ? 'FA' : 'EN'}</span>
+            </button>
+            <button
+              className="ghost-btn"
+              onClick={toggleTheme}
+              title={theme === 'dark' ? t('settingsLight') : t('settingsDark')}
+              aria-label={theme === 'dark' ? t('settingsLight') : t('settingsDark')}
+            >
+              {theme === 'dark' ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
+            </button>
+            <WindowControls />
           </div>
-          {content}
+        </header>
+
+        <div className="content">
+          <div className="page-inner" key={route}>
+            <div className="page-intro">
+              <div>
+                <div className="eyebrow">{meta.eyebrow}</div>
+                <h1>{t(meta.title)}</h1>
+                <p>{t(meta.sub)}</p>
+              </div>
+            </div>
+            {content}
+          </div>
         </div>
       </div>
 
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} actions={paletteActions} />
       <HistoryPanel open={historyOpen} onClose={() => setHistoryOpen(false)} />
 
       <div className="toasts">
