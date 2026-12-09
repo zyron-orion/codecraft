@@ -6,7 +6,7 @@
 :root {
   --f-body: 'Vazirmatn', 'Segoe UI', system-ui, sans-serif;
   --f-display: 'Vazirmatn', 'Segoe UI', system-ui, sans-serif;
-  --f-mono: 'JetBrains Mono', ui-monospace, 'Consolas', monospace;
+  --f-mono: 'JetBrains Mono', 'Vazirmatn', ui-monospace, 'Consolas', monospace;
 
   --r-xs: 8px;
   --r-sm: 12px;
